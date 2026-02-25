@@ -18,7 +18,7 @@ MIB = $(foreach dir,$(KIB),-I $(dir))
 
 # choose compiler and its options
 CC = g++ -std=c++17
-OPT = -O3 -Wall -Wconversion -Wpedantic -Werror -Wunused-variable -Wsign-compare
+OPT = -O3 -Wall -Wconversion -Wpedantic -Werror -Wunused-variable -Wsign-compare -static
 
 # determine git version/commit and release tag
 GTAG := $(shell git tag -l --sort=version:refname | tail -n1 | sed "s/$^v//g")
@@ -35,7 +35,7 @@ INST := /usr/local/bin
 # C++ and CLI tool
 
 # build executable
-$(EXE): check-tags $(GVSN) main.o
+$(EXE): check-tags main.o
 	$(CC) $(OPT) main.o -o $@
 
 # build main.cpp and include git version/commit tag
@@ -86,21 +86,40 @@ docker-run:
 #-----------------------------------------------------------------------------#
 # python
 
-python-build: check-tags $(GVSN)
-	make -C python/ build-inplace
-	cp python/imctermite*.so ./ -v
+python-build: check-tags
+	make -C python/ build
+	cp python/imctermite*.so ./ -v 2>/dev/null || cp python/imctermite*.pyd ./ -v 2>/dev/null || true
 
 python-clean:
 	make -C python/ clean
-	rm -vf imctermite*.so
+	rm -vf imctermite*.so imctermite*.pyd
 
 python-test:
-	PYTHONPATH=./ python python/examples/usage.py
+	PYTHONPATH=./ python3 python/examples/usage.py
+
+#-----------------------------------------------------------------------------#
+# tests
+
+test: $(EXE) python-build
+	@echo "Running all tests..."
+	@PYTHONPATH=./ pytest
+
+test-cli: $(EXE)
+	@echo "Running CLI tests..."
+	@PYTHONPATH=./ pytest tests/test_cli.py
+
+test-python: python-build
+	@echo "Running Python tests..."
+	@PYTHONPATH=./ pytest tests/test_python.py
 
 #-----------------------------------------------------------------------------#
 # clean
 
-clean: cpp-clean python-clean
+test-clean:
+	rm -rf .pytest_cache
+	find tests/ -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
+
+clean: cpp-clean python-clean test-clean
 
 #-----------------------------------------------------------------------------#
 # github actions

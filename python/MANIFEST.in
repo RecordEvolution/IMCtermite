@@ -1,5 +1,6 @@
 include lib/*.hpp
-include *.cpp
-include *.pyx
-include *.pxd
+include imctermite/*.pyx
+include imctermite/*.pxd
+include imctermite/*.pyi
+include imctermite/py.typed
 include VERSION
