@@ -15,7 +15,7 @@ for fl in rawlist1:
 
     # declare and initialize instance of "imctermite" by passing a raw-file
     try :
-        imcraw = imctermite.imctermite(fl.encode())
+        imcraw = imctermite.ImcTermite(fl)
     except RuntimeError as e :
         raise Exception("failed to load/parse raw-file: " + str(e))
 
@@ -24,7 +24,7 @@ for fl in rawlist1:
     print(json.dumps(channels,indent=4, sort_keys=False))
 
     # print the channels into a specific directory
-    imcraw.print_channels(b"./",ord(','))
+    imcraw.print_channels("./",ord(','))
 
     # print all channels in single file
-    imcraw.print_table(("./"+str(os.path.basename(fl).split('.')[0])+"_allchannels.csv").encode())
+    imcraw.print_table(("./"+str(os.path.basename(fl).split('.')[0])+"_allchannels.csv"))

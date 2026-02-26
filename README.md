@@ -1,8 +1,10 @@
 
 [![LICENSE](https://img.shields.io/github/license/RecordEvolution/IMCtermite)](https://img.shields.io/github/license/RecordEvolution/IMCtermite)
 [![STARS](https://img.shields.io/github/stars/RecordEvolution/IMCtermite)](https://img.shields.io/github/stars/RecordEvolution/IMCtermite)
+![Tests](https://github.com/RecordEvolution/IMCtermite/actions/workflows/test.yml/badge.svg)
 ![CI Build Wheel](https://github.com/RecordEvolution/IMCtermite/actions/workflows/pypi-deploy.yml/badge.svg?branch=&event=push)
 [![PYPI](https://img.shields.io/pypi/v/IMCtermite.svg)](https://pypi.org/project/imctermite/)
+[![Python Version](https://img.shields.io/pypi/pyversions/imctermite)](https://pypi.org/project/imctermite/)
 
 # IMCtermite
 
@@ -27,6 +29,7 @@ Python module to integrate the _.raw_  format into any ETL workflow.
 * [File format](#Fileformat)
 * [Build and Installation](#Installation)
 * [Usage and Examples](#Usage)
+* [Testing](#Testing)
 * [References](#References)
 
 ## File format
@@ -149,10 +152,13 @@ python3 -m pip install imctermite
 ```
 
 which provides binary wheels for multiple architectures on _Windows_ and _Linux_
-and most _Python 3.x_ distributions. However, if your platform/architecture is
-not supported you can still compile the source distribution yourself, which
-requires _python3_setuptools_ and an up-to-date compiler supporting C++11
-standard (e.g. _gcc version >= 10.2.0_).
+and most _Python 3.x_ distributions. **Note:** Starting from version 3.0.0, 
+imctermite requires numpy as a dependency, which will be automatically 
+installed if not already present.
+
+However, if your platform/architecture is not supported you can still compile 
+the source distribution yourself, which requires _python3_setuptools_, _numpy_, 
+and an up-to-date compiler supporting C++11 standard (e.g. _gcc version >= 10.2.0_).
 
 ## Usage
 
@@ -192,19 +198,19 @@ Given the `IMCtermite` module is available, we can import it and declare an inst
 of it by passing a _raw_ file to the constructor:
 
 ```Python
-import imctermite
+from imctermite import ImcTermite
 
-imcraw = imctermite.imctermite(b"sample/sampleA.raw")
+imcraw = ImcTermite("sample/sampleA.raw")
 ```
 
 An example of how to create an instance and obtain the list of channels is:
 
 ```Python
-import IMCtermite
+from imctermite import ImcTermite
 
 # declare and initialize instance of "imctermite" by passing a raw-file
 try :
-    imcraw = IMCtermite.imctermite(b"samples/sampleA.raw")
+    imcraw = ImcTermite("samples/sampleA.raw")
 except RuntimeError as e :
     print("failed to load/parse raw-file: " + str(e))
 
@@ -216,6 +222,16 @@ print(channels)
 A more complete [example](python/examples/usage.py), including the methods for
 obtaining the channels, i.a. their data and/or directly printing them to files,
 can be found in the `python/examples` folder.
+
+### Chunked NumPy export (fast path)
+
+For large files, you can iterate over channel data in chunks as NumPy arrays. This avoids creating large Python lists and allows for streaming processing (e.g. writing to Parquet). See [`python/examples/usage_numpy_chunks.py`](python/examples/usage_numpy_chunks.py) for a complete example.
+
+## Testing
+
+Run end-to-end tests: `make test`
+
+See [tests/README.md](tests/README.md) for details.
 
 ## References
 
